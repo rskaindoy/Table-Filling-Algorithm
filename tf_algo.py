@@ -1,31 +1,34 @@
+"""
+CMSC 141 Final Project
+IV. Table-Filling Algorithm
+
+Classes following the project spec: 
+    - State 
+    - DFA (with tableFilling + minDFA).
+
+Notes:
+    - Everything is written by hand (no automata libraries), and
+    - The DFA to be minimized is hardcoded in main() at the bottom.
+"""
 import copy
 
-# ----------------------------------------------------------------------
-# State class
-# ----------------------------------------------------------------------
 class State:
-    # TODO 1: constructor
-    #   - store the name
-    #   - create an empty dictionary `next` (symbol -> list of States)
-    def __init__(self, name):
-        pass
+    def __init__(self, name):       # constructor
+        self.name = name            # name of the state
+        self.next = {}              # empty dictionary; transition row: {symbol: [State, ...]}
 
-    # TODO 2: return the LIST of next states for this symbol
-    #   (hint: dictionary .get with an empty list as the default)
     def delta(self, symbol):
-        pass
+        # returns a LIST of next states for this symbol (list so NFA can reuse this class)
+        return self.next.get(symbol, [])        # empty list as the default
 
-    # TODO 3: set the transition row, e.g. {'0': [stateB], '1': [stateC]}
     def setNext(self, transitions):
-        pass
+        # set the transition row, e.g. {'0': [stateB], '1': [stateC]}
+        self.next = transitions
 
     def __repr__(self):
         return self.name
 
 
-# ----------------------------------------------------------------------
-# DFA class
-# ----------------------------------------------------------------------
 class DFA:
     # TODO 4: constructor
     #   - deepcopy the list of states and list of finals
