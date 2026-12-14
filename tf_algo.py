@@ -247,14 +247,29 @@ class DFA:
         return DFA([newStates[g] for g in groupNames], newFinals, base.sigma)
         
 
-    # optional: print start state, finals and transition table
+    # optional: print start state, finals and transition table like in the lessons
     def printDFA(self, title="DFA"):
+        # -> marks the start state, * marks final states
         print(f"--- {title} ---")
-        print("start :", self.q[0].name)
-        print("finals:", self.f)
-        for s in self.q:
-            row = ", ".join(f"{a}->{s.delta(a)[0].name}" for a in self.sigma)
-            print(f"  {s.name.ljust(10)} {row}")
+        labels = []
+
+        for k, s in enumerate(self.q):
+            mark = ("->" if k == 0 else "") + ("*" if self.isFinal(s) else "")
+            labels.append((mark + " " if mark else "") + s.name)
+            
+        w = max(len("States"), max(len(l) for l in labels))
+        cols = [max(len(a), max(len(s.delta(a)[0].name) for s in self.q)) for a in self.sigma]
+
+        # table header
+        header = "States".ljust(w) + " | " + " | ".join(a.ljust(c) for a, c in zip(self.sigma, cols))
+        print(header)
+        print("-" * len(header))
+
+        for label, s in zip(labels, self.q):
+            row = " | ".join(s.delta(a)[0].name.ljust(c) for a, c in zip(self.sigma, cols))
+            print(label.ljust(w) + " | " + row)
+        
+        print("(Note: -> start state, * final state)")
         print()
 
 
