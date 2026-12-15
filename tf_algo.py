@@ -17,10 +17,10 @@ from itertools import product
 class State:
     def __init__(self, name):       # constructor
         self.name = name            # name of the state
-        self.next = {}              # empty dictionary; transition row: {symbol: [State, ...]}
+        self.next = {}              # empty dictionary; transition row {symbol: [State, ...]} like {'0': [B], '1': [F]}
 
     def delta(self, symbol):
-        # returns a LIST of next states for this symbol (list so NFA can reuse this class)
+        # returns a LIST of next states on a symbol (list so NFA can reuse this class as per spec)
         return self.next.get(symbol, [])        # empty list as the default
 
     def setNext(self, transitions):
@@ -34,13 +34,13 @@ class State:
 
 class DFA:
     def __init__(self, q, f, sigma=None):
-        self.q = copy.deepcopy(q)            # list of State; q[0] is the start state
+        self.q = copy.deepcopy(q)            # list of State objects; q[0] is the start state
         self.f = copy.deepcopy(f)            # list of names of final states
         self.sigma = sigma if sigma else ['0', '1']
-        self._checkTransitions()             #  calls a method that checks every transition symbol is valid
+        self._checkTransitions()             
 
-    # optional (spec says this check is optional): are all transition symbols valid?
-    # print an error if a transition uses a symbol not in sigma, or goes to a state that doesn't exist
+    # optional (in Section I), checks if all transition symbols are valid
+    # only prints an error if it finds a problem
     def _checkTransitions(self):
         # list of all the state names
         names = [s.name for s in self.q]
@@ -51,6 +51,7 @@ class DFA:
                 # the symbol must be in sigma
                 if sym not in self.sigma:
                     print(f"Error: state {s.name} uses symbol '{sym}' not in sigma")
+                    
                 # the target state must exist
                 for t in targets:
                     if t.name not in names:
@@ -61,20 +62,13 @@ class DFA:
                 if sym not in s.next:
                     print(f"Error: state {s.name} has no transition on '{sym}'")
 
-    # True if this State is a final state (check name in self.f)
+    # True if this State is a final state 
     def isFinal(self, state):
         return state.name in self.f
 
-    # optional (not used by the program): return the State with this name (None if not found)
-    def getState(self, name):
-        for s in self.q:
-            if s.name == name:
-                return s
-        return None
-
-    # optional (testing only): extended transition function.
-    # start at q[0], follow one symbol at a time, return True if you end in a final state. 
-    # Spec says table filling is "w/o deltaHat", so this is just here to test minimized DFA.
+    # optional (for testing only), extended transition function.
+    # follow one symbol at a time, return True if you end in a final state. 
+    # spec says table filling is "w/o deltaHat", so this is just here to test minimized DFA.
     def DeltaHat(self, string):
         # start at the start state
         current = self.q[0]
@@ -90,14 +84,18 @@ class DFA:
         # accept if we end in a final state
         return self.isFinal(current)
 
-    # the table-filling algorithm. 
+
+    # ----------------------------------------------------------------------
+    # TABLE FILLING ALGORITHM
+    # 
     # returns the table as a list of lists of chars:
     #   'X' = distinguishable (marked)
     #   'o' = indistinguishable (can be merged)
     #   ' ' = unused cell (diagonal / upper half)
     # cell [i][j] with i > j is the pair (q[i], q[j])
     #
-    # Basis then Recursion
+    # ----------------------------------------------------------------------
+
     def tableFilling(self, show=False):
         # make an n x n table, blank cells are unused
         n = len(self.q)
@@ -108,7 +106,7 @@ class DFA:
             for j in range(i):
                 table[i][j] = 'o'
 
-        # helper: turn a pair of indices into a readable name like [A, B]
+        # helper method, turn a pair of indices into a readable pair of states like [A, B]
         def nm(pair):  # pair (i, j) with i > j  ->  "[qj, qi]"
             return f"[{self.q[pair[1]].name}, {self.q[pair[0]].name}]"
 
@@ -116,6 +114,7 @@ class DFA:
         if show:
             print("Table format:")
             self._printTable(table)
+
 
         # Basis: accepting and non-accepting states are distinguishable
         # "current" holds the marked pairs we still need to process
@@ -133,6 +132,7 @@ class DFA:
             print("   " + (", ".join(nm(p) for p in current) if current else "None"))
             self._printTable(table)
 
+
         # Recursion: if the destination pair is marked, the sources are marked too
         # keep going while there are newly marked pairs to process
         level = 1
@@ -149,17 +149,19 @@ class DFA:
                         # only check pairs that are still unmarked
                         if table[i][j] != 'o':
                             continue
-                        for sym in self.sigma:
+
+                        for sym in self.sigma:      # 0, 1
                             # where do both states go on this symbol?
-                            x = self._index(self.q[i].delta(sym)[0])
-                            y = self._index(self.q[j].delta(sym)[0])
-                            # if they land on the marked pair (either order), mark this pair too
+                            x = self._index(self.q[i].delta(sym)[0])    # the state i goes to on that symbol and turns it into a position in the table
+                            y = self._index(self.q[j].delta(sym)[0])    
+
+                            # this unmarked pair lands on the marked pair (either order), so mark it too
                             if (max(x, y), min(x, y)) == (a, b):
                                 table[i][j] = 'X'
                                 sources.append((i, j))
                                 break
 
-                # sort the result into "has sources" or "None"
+                # sort the pair into "has sources" or "None"
                 if sources:
                     withSources.append(((a, b), sources))
                 else:
@@ -206,7 +208,7 @@ class DFA:
             if s.name == state.name:
                 return k
             
-    # optional (only used when show=True): print the table nicely
+    # optional (only used when show=True), print the table nicely
     def _printTable(self, table):
         # get width for the columns
         n = len(self.q)
@@ -221,7 +223,7 @@ class DFA:
         print("   " + " " * w + "  " + " ".join(self.q[j].name.ljust(w) for j in range(n - 1)))
         print()
 
-    # optional but recommended: return the list of states reachable from start state q[0]. 
+    # optional, return the list of states reachable from start state q[0]. 
     # Table filling assumes every state is reachable.
     def _reachable(self):
         # start from the start state
@@ -246,7 +248,7 @@ class DFA:
         # find the reachable states, then the names of the ones that are not
         reach = self._reachable()
         removed = [s.name for s in self.q if all(s.name != r.name for r in reach)]
-        base = self
+        base = self             # the DFA that table filling will run on
 
         if removed:
             if show:
@@ -254,8 +256,8 @@ class DFA:
 
             # make a copy of the DFA without the unreachable states (keep original order)
             reachNames = [r.name for r in reach]
-            keep = copy.deepcopy([s for s in self.q if s.name in reachNames])  # keep original order
-            base = DFA.__new__(DFA)
+            keep = copy.deepcopy([s for s in self.q if s.name in reachNames])  # keep original order with the State objects
+            base = DFA.__new__(DFA)                                            # creates an empty DFA object
             base.sigma = self.sigma
             base.f = [f for f in self.f if f not in removed]
             base.q = keep
@@ -268,6 +270,7 @@ class DFA:
         # run table filling on the reachable states
         table = base.tableFilling(show)
 
+
         # 2) group the states: unmarked pair goes in the same group
         # start with every state in its own group
         group = {s.name: s.name for s in base.q}
@@ -278,6 +281,7 @@ class DFA:
             for k in group:
                 if group[k] == gb:
                     group[k] = ga
+
 
         # 3) one new State per group (start group goes first)
         # list the group names in order
@@ -338,10 +342,8 @@ class DFA:
         print("(Note: -> start state, * final state)")
         print()
 
-
 # ----------------------------------------------------------------------
-# Set up the DFA outside the classes: read a transition table written like
-# the one in the slides (the problem is still hardcoded, as text in main())
+# Set up the DFA outside the classes: read a transition table written like the one in the slides
 # ----------------------------------------------------------------------
 def parseDFA(text):
     # remove comments (#) and blank lines
@@ -386,32 +388,28 @@ def parseDFA(text):
                 raise ValueError(f"State {name} goes to {t}, which has no row")
         states[name].setNext({a: [states[t]] for a, t in zip(sigma, targets)})
 
-    # the start state must be first in the list
+    # since the start state can be in any row, make the start state first in the list
     order = [name for name, _ in rows]
     order.remove(start)
     order.insert(0, start)
-    return DFA([states[n] for n in order], finals, sigma)
+    return DFA([states[n] for n in order], finals, sigma)       # sigma is list of input symbols (0, 1)
 
 
 # ----------------------------------------------------------------------
 # MAIN: the problem is hardcoded here
 # ----------------------------------------------------------------------
 def main():
-    # Hardcoded DFA to minimize. -> marks the start state, * marks final states.
+    # Hardcoded DFA to minimize
     # For the defense, replace this table with the given problem.
     TABLE = """
     DFA    0   1
-    -> q0  q1  q5
-    q1     q6  q2
-    * q2   q0  q2
-    q3     q2  q6
-    q4     q7  q5
-    q5     q2  q6
-    q6     q6  q4
-    q7     q6  q2
+    -> q0  q1  q3
+    * q1   q1  q2
+    * q2   q1  q2
+    q3     q3  q3
     """
 
-    # (optional) python table_filling.py file.txt reads the table from a file instead
+    # (optional) python tf_algo.py samples/file.txt reads the table from a file instead
     if len(sys.argv) > 1:
         TABLE = open(sys.argv[1]).read()
 
