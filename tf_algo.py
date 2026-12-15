@@ -190,6 +190,7 @@ class DFA:
             print()
         return table
 
+
     # read the finished table and return the unmarked pairs as a list of (name1, name2) tuples
     def getIndistinguishablePairs(self, table):
         pairs = []
@@ -235,14 +236,22 @@ class DFA:
             cur = stack.pop()
             for a in self.sigma:
                 nxt = cur.delta(a)[0]
+                
                 # remember the state if we haven't seen it yet
                 if all(nxt.name != s.name for s in seen):
                     seen.append(nxt)
                     stack.append(nxt)
         return seen
 
-    # build the minimized DFA: merge each group of equivalent states into one new state
-    # returns the minimized DFA (a new DFA object)
+
+    # ----------------------------------------------------------------------
+    # MINIMUM-STATE DFA ALGORITHM
+    # 
+    # build and returns the minimized DFA (a new DFA object)
+    # merge each group of equivalent states into one new state
+    # 
+    # ----------------------------------------------------------------------
+    
     def minDFA(self, show=False):
         # 1) drop unreachable states first (table-filling assumes all are reachable)
         # find the reachable states, then the names of the ones that are not
@@ -262,7 +271,7 @@ class DFA:
             base.f = [f for f in self.f if f not in removed]
             base.q = keep
 
-            # re-point transitions to the copied states
+            # re-point transitions to the copied states jic a copy's transitions could still point to the original State objects
             lookup = {s.name: s for s in keep}
             for s in keep:
                 s.next = {a: [lookup[t.name] for t in ts] for a, ts in s.next.items()}
@@ -295,10 +304,10 @@ class DFA:
             members = [s.name for s in base.q if group[s.name] == g]
             return "{" + ",".join(members) + "}" if len(members) > 1 else members[0]
 
-        # create a new State for each group
+        # create a new State object for each group, since the minimized DFA needs its own states, one for each group
         newStates = {g: State(label(g)) for g in groupNames}
 
-        # set the transitions: copy them from any member of the group
+        # set the transitions of each new state, copy them from any member of the group
         for g in groupNames:
             rep = next(s for s in base.q if group[s.name] == g)  # any member works
             row = {}
