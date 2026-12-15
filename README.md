@@ -10,10 +10,9 @@ Takes a hardcoded DFA (written as a transition table), removes its unreachable s
 
 | File | What it does |
 |---|---|
-| `table_filling.py` | The classes (`State`, `DFA`), `parseDFA` and `main()`, which holds the hardcoded DFA |
+| `tf_algo.py` | The classes (`State`, `DFA`), `parseDFA` and `main()`, which holds the hardcoded DFA |
 | `test_slides.py` | Runs the algorithm on the lesson's DFAs and checks the results against the lesson's answers |
 | `samples/` | The lesson's DFAs, one `.txt` file each, in the slides' table format |
-| `README.md` | This file |
 
 ## Structure
 
@@ -36,7 +35,7 @@ Python 3.8 or newer. No external libraries.
 ## How to run
 
 ```bash
-python table_filling.py
+python tf_algo.py
 ```
 
 The DFA to minimize is hardcoded in `main()` as a table in the `TABLE` text block. To try another DFA, replace that table.
@@ -44,7 +43,7 @@ The DFA to minimize is hardcoded in `main()` as a table in the `TABLE` text bloc
 To read the DFA from a file instead:
 
 ```bash
-python table_filling.py samples/contains_110.txt
+python tf_algo.py samples/contains_110.txt
 ```
 
 ### Showing the steps
