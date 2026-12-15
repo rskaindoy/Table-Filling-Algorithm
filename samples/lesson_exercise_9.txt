@@ -1,0 +1,11 @@
+# Lesson 2.2 - Lesson Exercise 9: Minimize the DFA given by the image.
+# D has no incoming transition, so it is unreachable and removed in step 1.
+DFA   0  1
+-> A  B  F
+B     G  C
+* C   A  C
+D     C  G
+E     H  F
+F     C  G
+G     G  E
+H     G  C

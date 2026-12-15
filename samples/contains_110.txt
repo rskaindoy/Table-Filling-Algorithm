@@ -1,0 +1,8 @@
+# Lesson 2.2.3 - Minimization of DFA: Contains 110 (result of NFA to DFA)
+DFA   0   1
+-> q0 q0  q1
+q1    q0  q2
+q2    q3  q2
+* q3  q3  q4
+* q4  q3  q5
+* q5  q3  q5

@@ -1,0 +1,10 @@
+# Lesson 2.2.3 - Minimization of DFA: No Defined Language (q3 is unreachable)
+DFA   0   1
+-> q0 q1  q5
+q1    q6  q2
+* q2  q0  q2
+q3    q2  q6
+q4    q7  q5
+q5    q2  q6
+q6    q6  q4
+q7    q6  q2
